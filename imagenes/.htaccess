@@ -1,0 +1,21 @@
+# Las fotos se pueden consultar, pero nunca ejecutar como código.
+Options -Indexes
+
+<IfModule mod_authz_core.c>
+    <FilesMatch "(?i)\.(php[0-9]*|phtml|phar)$">
+        Require all denied
+    </FilesMatch>
+</IfModule>
+
+<IfModule !mod_authz_core.c>
+    <FilesMatch "(?i)\.(php[0-9]*|phtml|phar)$">
+        Order allow,deny
+        Deny from all
+    </FilesMatch>
+</IfModule>
+
+# Como en el Java: una foto retirada no debe permanecer mucho tiempo en caché.
+<IfModule mod_headers.c>
+    Header set Cache-Control "public, max-age=300"
+    Header set X-Content-Type-Options "nosniff"
+</IfModule>

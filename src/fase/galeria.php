@@ -20,7 +20,7 @@ const FASES_GALERIA = ['VOTACION', 'DECISION_JURADO', 'ESPERA_RESULTADOS', 'RESU
  */
 function listarParaVotar(PDO $bd, ?int $usuarioId): array
 {
-    require_once __DIR__ . '/provisional.php'; // PROVISIONAL: urlImagen() hasta que esté la parte 8
+    require_once __DIR__ . '/../imagenes/imagenes.php'; // urlImagen() (parte 8)
     \exigirFase('ver los jerseys a votar', ...FASES_GALERIA);
 
     $consulta = $bd->prepare("SELECT id, usuario_id, imagen_nombre, imagen_trasera_nombre

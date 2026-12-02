@@ -45,7 +45,12 @@ function enviarVotoAnulado(string $email, string $nombre, int $puntos, string $m
     $GLOBALS['correos'][] = [$email, $nombre, $puntos, $motivo];
 }
 
-require __DIR__ . '/../../src/ranking/provisional.php';
+// urlImagen() falsa (la de verdad, de la parte 8, lee config.php)
+function urlImagen(string $nombre): string
+{
+    return '/imagenes/' . $nombre;
+}
+
 require __DIR__ . '/../../src/ranking/comun.php';
 require __DIR__ . '/../../src/ranking/votos.php';
 require __DIR__ . '/../../src/ranking/ranking.php';

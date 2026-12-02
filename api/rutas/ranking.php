@@ -21,7 +21,6 @@ declare(strict_types=1);
  *   Parte 2:  bd(): PDO                          con ERRMODE_EXCEPTION, utf8mb4 y UTC
  *   Parte 6:  enviarVotoAnulado(string $email, string $nombre, int $puntos, string $motivo): void
  *   Parte 8:  urlImagen(string $nombre): string
- * Las dos últimas tienen una versión provisional en src/ranking/provisional.php.
  *
  * Columnas que se usan (las de las migraciones Java V1-V13):
  *   votos: id, usuario_id, jersey_id, puntos, fecha, ip_hash, user_agent, anulado, anulado_por
@@ -30,7 +29,6 @@ declare(strict_types=1);
  *   ganadores_categoria: categoria, jersey_id
  */
 
-require_once __DIR__ . '/../../src/ranking/provisional.php';
 require_once __DIR__ . '/../../src/ranking/comun.php';
 require_once __DIR__ . '/../../src/ranking/votos.php';
 require_once __DIR__ . '/../../src/ranking/ranking.php';

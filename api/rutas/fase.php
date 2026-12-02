@@ -9,7 +9,7 @@ declare(strict_types=1);
  * Del núcleo (parte 1): ruta(), responder(), cuerpoJson(), exigirRol(), usuarioActualOpcional() y bd().
  * El núcleo ya aplica las reglas de SeguridadConfig antes de llamar a estas funciones: /api/fase y
  * /api/jerseys (GET) son públicas, y /api/admin/** es solo del admin (401 / 403).
- * De la parte 8: urlImagen(), con una provisional en src/fase/provisional.php mientras no esté en main.
+ * De la parte 8: urlImagen() (src/imagenes/imagenes.php).
  */
 
 require_once __DIR__ . '/../../src/fase/fase.php';

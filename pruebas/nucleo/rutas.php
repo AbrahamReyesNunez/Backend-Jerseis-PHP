@@ -77,6 +77,11 @@ ruta('POST', '/api/auth/google', function (): void {
     bd()->prepare('INSERT INTO pruebas_unicas (valor) VALUES (?)')->execute([$valor]);
     responder(201, ['guardado' => $valor]);
 });
+ruta('POST', '/api/votos', function (): void {
+    // pruebas_check solo admite números mayores que 0 (CHECK): -1 da el error 3819 de MySQL
+    bd()->prepare('INSERT INTO pruebas_check (numero) VALUES (?)')->execute([cuerpoJson()['numero'] ?? 0]);
+    responder(201, ['guardado' => true]);
+});
 ruta('POST', '/api/auth/restablecer-password', function (): void {
     // Guarda algo dentro de una transacción y luego falla: no debe quedar guardado
     enTransaccion(function (PDO $bd): void {

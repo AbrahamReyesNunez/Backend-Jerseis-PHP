@@ -50,6 +50,7 @@ $mysql->exec("CREATE TABLE usuarios (
     borrada_en DATETIME NULL
 ) ENGINE = InnoDB");
 $mysql->exec('CREATE TABLE pruebas_unicas (valor VARCHAR(50) NOT NULL UNIQUE) ENGINE = InnoDB');
+$mysql->exec('CREATE TABLE pruebas_check (numero INT NOT NULL, CONSTRAINT solo_positivos CHECK (numero > 0)) ENGINE = InnoDB');
 $mysql->exec("INSERT INTO usuarios (id, email, rol, verificado, activo, version_sesion, borrada_en) VALUES
     (1, 'admin@pruebas.local', 'ADMIN', 1, 1, 0, NULL),
     (2, 'ana@pruebas.local', 'USUARIO', 1, 1, 0, NULL),
@@ -315,6 +316,12 @@ try {
     $r = pedir('POST', '/api/auth/google', '{"valor":"repetido"}', ['Content-Type: application/json']);
     caso('La misma fila otra vez (UNIQUE): 409 CONFLICTO', esError($r, 409, 'CONFLICTO', 'La operación choca con datos existentes'), ver($r));
 
+    $r = pedir('POST', '/api/votos', '{"numero":5}', con($ana, ['Content-Type: application/json']));
+    caso('Un valor que cumple el CHECK: se guarda', $r['estado'] === 201, ver($r));
+    $r = pedir('POST', '/api/votos', '{"numero":-1}', con($ana, ['Content-Type: application/json']));
+    caso('Un CHECK incumplido (error 3819 de MySQL, sin SQLSTATE 23000): 409 CONFLICTO',
+        esError($r, 409, 'CONFLICTO', 'La operación choca con datos existentes'), ver($r));
+
     $r = pedir('POST', '/api/auth/restablecer-password');
     caso('error() dentro de enTransaccion(): responde el error...', esError($r, 400, 'ENLACE_NO_VALIDO', 'El enlace no es válido'), ver($r));
     caso('...y no queda nada guardado', contarEnBd('deshecho-por-error') === 0);
@@ -390,6 +397,21 @@ try {
     caso('Una clave de menos de 32 caracteres no se acepta', $corta);
 
     caso("idDeLaUrl('+5') = 5 y idDeLaUrl('-3') = -3, como Long.valueOf", idDeLaUrl('+5') === 5 && idDeLaUrl('-3') === -3);
+
+    $excepcionBd = function (string $sqlstate, int $codigoMysql): PDOException {
+        $e = new PDOException('prueba');
+        $e->errorInfo = [$sqlstate, $codigoMysql, 'prueba'];
+        return $e;
+    };
+    caso('esViolacionDeRestriccion(): UNIQUE (23000/1062) y CHECK (HY000/3819) sí; tabla que no existe y otras excepciones, no',
+        esViolacionDeRestriccion($excepcionBd('23000', 1062)) && esViolacionDeRestriccion($excepcionBd('HY000', 3819))
+        && !esViolacionDeRestriccion($excepcionBd('42S02', 1146)) && !esViolacionDeRestriccion(new RuntimeException('x')));
+
+    $hash = hashPassword('contraseña-de-prueba');
+    caso('hashPassword(): bcrypt con coste 10, como el Java (PHP 8.4 usaría 12)',
+        str_starts_with($hash, '$2y$10$') && password_get_info($hash)['options'] === ['cost' => 10], $hash);
+    caso('password_verify() la reconoce, y no reconoce otra',
+        password_verify('contraseña-de-prueba', $hash) && !password_verify('otra', $hash));
 
     // =====================================================================
     grupo('La entrada de verdad: api/index.php');

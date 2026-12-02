@@ -31,6 +31,13 @@ function responder(int $http, mixed $datos): void
     echo json_encode($datos, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 }
 
+/** Como redirigir() del núcleo: 302 con Location y sin cuerpo. */
+function redirigir(string $url, int $estado = 302): void
+{
+    http_response_code($estado);
+    header('Location: ' . $url);
+}
+
 function error(int $http, string $codigo, string $mensaje, ?array $campos = null): never
 {
     responder($http, ['codigo' => $codigo, 'mensaje' => $mensaje, 'campos' => $campos]);

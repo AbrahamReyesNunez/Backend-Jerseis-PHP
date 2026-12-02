@@ -116,7 +116,9 @@ function cloudflareFalso(?array $respuesta, array &$llamadas): callable
 // ----- Preparar la tabla -----
 
 bd()->exec('DROP TABLE IF EXISTS limites_peticiones');
-bd()->exec(file_get_contents(__DIR__ . '/../../src/seguridad/limites_peticiones.sql'));
+// La tabla de verdad está en sql/esquema.sql (parte 2): se copia de ahí
+preg_match('/^CREATE TABLE limites_peticiones .*?;\s*$/ms', (string) file_get_contents(__DIR__ . '/../../sql/esquema.sql'), $tabla);
+bd()->exec($tabla[0]);
 
 // ===================== Límite de peticiones =====================
 echo "Límite de peticiones\n";

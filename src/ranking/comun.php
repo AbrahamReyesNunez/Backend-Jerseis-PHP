@@ -38,5 +38,10 @@ function sinFallar(string $accion, callable $tarea): void
 /** 204 sin cuerpo (las rutas que en el Java son void con @ResponseStatus(NO_CONTENT)). */
 function sinContenido(): void
 {
+    // Con el núcleo, su sinContenido(): si no, el núcleo respondería 200 al acabar la ruta
+    if (function_exists('sinContenido')) {
+        \sinContenido();
+        return;
+    }
     http_response_code(204);
 }

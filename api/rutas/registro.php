@@ -45,8 +45,7 @@ ruta('GET', '/api/auth/verificar', function (): void {
     }
     $destino = Registro\urlPublica() . '/verificacion.html?resultado=';
     $resultado = Registro\verificar(bd(), $token); // "ok", "caducado" o "invalido"
-    http_response_code(302);
-    header('Location: ' . $destino . $resultado);
+    redirigir($destino . $resultado); // 302 con Location (núcleo)
 });
 
 ruta('POST', '/api/auth/reenviar-verificacion', function (): void {

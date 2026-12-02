@@ -42,6 +42,11 @@ function jdBd(): PDO
 /** Respuesta JSON con los null incluidos, igual que el Java. Con 204 no hay cuerpo. */
 function jdResponder(int $estado, mixed $datos): void
 {
+    // Con el núcleo, su sinContenido(): si no, el núcleo respondería 200 al acabar la ruta
+    if ($estado === 204 && function_exists('sinContenido')) {
+        sinContenido();
+        return;
+    }
     if ($estado !== 204 && function_exists('responder')) {
         responder($estado, $datos);
         return;

@@ -348,13 +348,21 @@ try {
     proc_terminate($web);
     proc_close($web);
     $servidorBd->exec('DROP DATABASE IF EXISTS ' . BASE);
-    foreach (array_merge(glob($carpeta . '/imagenes/{,.}*', GLOB_BRACE) ?: [], glob($carpeta . '/*') ?: []) as $f) {
+    if ($fallos > 0) {
+        // Para ver qué ha pasado: el log del servidor (errores de PHP) y los correos escritos
+        echo "\nSe conserva $carpeta (servidor.log y correos.log)\n";
+        $carpeta = null;
+    }
+    foreach ($carpeta === null ? [] : array_merge(glob($carpeta . '/imagenes/{,.}*', GLOB_BRACE) ?: [],
+        glob($carpeta . '/*') ?: []) as $f) {
         if (is_file($f)) {
             @unlink($f);
         }
     }
-    @rmdir($carpeta . '/imagenes');
-    @rmdir($carpeta);
+    if ($carpeta !== null) {
+        @rmdir($carpeta . '/imagenes');
+        @rmdir($carpeta);
+    }
 }
 
 echo "\n" . ($total - $fallos) . " de $total casos bien.\n";
@@ -489,7 +497,7 @@ function correos(): array
 {
     global $correos;
     clearstatcache();
-    preg_match_all('/^Para: (.*)\RAsunto: (.*)\R(.*?)\R={20,}/msu', (string) file_get_contents($correos), $m, PREG_SET_ORDER);
+    preg_match_all('/^Para: ([^\r\n]*)\RAsunto: ([^\r\n]*)\R(.*?)\R={20,}/msu', (string) file_get_contents($correos), $m, PREG_SET_ORDER);
     return array_map(fn($c) => ['para' => trim($c[1]), 'asunto' => trim($c[2]), 'texto' => $c[3]], $m);
 }
 

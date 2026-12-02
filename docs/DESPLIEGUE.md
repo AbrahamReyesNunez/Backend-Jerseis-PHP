@@ -164,7 +164,7 @@ Las fotos se ven, pero en esa carpeta **no se ejecuta nada**:
 - Con Apache, el `.htaccess` de la parte 8.
 - Con nginx, el bloque `location ^~ /imagenes/` de `docs/nginx-ejemplo.conf`.
 
-Se comprueba con la sección 2 (filas «/imagenes/») **antes** de abrir la subida el 6 de diciembre a las 12:00. Las fotos no van a Git: se copian por FTP (sección 6).
+Se comprueba con la sección 2 (filas «/imagenes/») **antes** de abrir la subida el 6 de diciembre a las 10:00. Las fotos no van a Git: se copian por FTP (sección 6).
 
 ## 10. Ensayos generales con el front
 

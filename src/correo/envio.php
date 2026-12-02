@@ -8,12 +8,12 @@
  *    Si la transacción falla, no se llama y no sale nada.
  *  - Los avisos a todos no salen de aquí: la parte 13 guarda los mensajes (plantillas.php) en
  *    correos_pendientes y los va mandando con enviarMensaje().
- *  - Sin servidor SMTP (correo.host vacío, en desarrollo) el correo se escribe en correo.archivoLocal
+ *  - Sin servidor SMTP (correo.host vacío, en desarrollo) el correo se escribe en correo.archivo_local
  *    (o en el log de PHP si no hay archivo). El correo de prueba, en cambio, da 503.
  *
  * Ajustes de config.php que usa (ver docs/parte-06-correos.md):
  *   correo.host, correo.puerto, correo.usuario, correo.password, correo.remitente,
- *   correo.nombreRemitente, correo.archivoLocal
+ *   correo.nombre_remitente, correo.archivo_local
  */
 
 declare(strict_types=1);
@@ -89,7 +89,7 @@ function prepararCorreo(array $mensaje): PHPMailer
     $correo->CharSet = PHPMailer::CHARSET_UTF8;
     $correo->Encoding = PHPMailer::ENCODING_QUOTED_PRINTABLE;
 
-    $correo->setFrom($direccion, (string) config('correo.nombreRemitente', 'El hilo que nos une'));
+    $correo->setFrom($direccion, (string) config('correo.nombre_remitente', 'El hilo que nos une'));
     $correo->addAddress($mensaje['para']);
     $correo->Subject = $mensaje['asunto'];
     $correo->isHTML(true);
@@ -107,7 +107,7 @@ function escribirCorreoLocal(array $mensaje): void
         . "Asunto: {$mensaje['asunto']}\n"
         . "{$mensaje['texto']}\n"
         . "========================================================\n";
-    $archivo = trim((string) config('correo.archivoLocal', ''));
+    $archivo = trim((string) config('correo.archivo_local', ''));
     if ($archivo === '' || file_put_contents($archivo, $bloque, FILE_APPEND | LOCK_EX) === false) {
         error_log($bloque);
     }

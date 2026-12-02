@@ -13,7 +13,6 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/provisional.php'; // se quita cuando el núcleo esté en main
 require_once __DIR__ . '/ip.php';
 require_once __DIR__ . '/limitador.php';
 require_once __DIR__ . '/captcha.php';

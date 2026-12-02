@@ -47,15 +47,15 @@ La parte 1 tiene que añadir esto a `config.ejemplo.php`:
 
 ```php
 'correo' => [
-    // Servidor SMTP. Vacío = no se envía nada: los correos se escriben en archivoLocal (solo en desarrollo).
+    // Servidor SMTP. Vacío = no se envía nada: los correos se escriben en archivo_local (solo en desarrollo).
     // En el hosting NUNCA vacío: sin correo nadie puede activar su cuenta.
     'host' => 'mail.victoriafp.com',
     'puerto' => 587,              // siempre con STARTTLS
     'usuario' => '',              // la cuenta de correo
     'password' => '',             // solo en config.php, nunca en Git
     'remitente' => '',            // vacío = el usuario (Gmail y otros lo exigen)
-    'nombreRemitente' => 'El hilo que nos une',
-    'archivoLocal' => '',         // sin SMTP, dónde escribir los correos (fuera de Git); vacío = el log de PHP
+    'nombre_remitente' => 'El hilo que nos une',
+    'archivo_local' => '',         // sin SMTP, dónde escribir los correos (fuera de Git); vacío = el log de PHP
 ],
 ```
 

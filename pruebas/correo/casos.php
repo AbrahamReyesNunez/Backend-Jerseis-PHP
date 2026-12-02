@@ -186,8 +186,8 @@ function configurar(array $cambios = []): void
         'correo.usuario' => 'usuario.smtp@test.com',
         'correo.password' => 'buena',
         'correo.remitente' => 'concurso@test.com',
-        'correo.nombreRemitente' => 'El hilo que nos une',
-        'correo.archivoLocal' => $GLOBALS['CARPETA'] . '/correos-local.log',
+        'correo.nombre_remitente' => 'El hilo que nos une',
+        'correo.archivo_local' => $GLOBALS['CARPETA'] . '/correos-local.log',
     ], $cambios);
 }
 

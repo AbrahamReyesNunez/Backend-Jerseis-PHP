@@ -14,31 +14,27 @@ require_once __DIR__ . '/../../src/votos/borrar-cuenta.php';
 
 // Voto popular: {"votos":[{"jerseyId":12,"puntos":1}]} → 201 con la lista de votos guardados
 ruta('POST', '/api/votos', function (): void {
-    require_once __DIR__ . '/../../src/votos/provisional.php';
     $yo = usuarioActual();
-    $items = votosValidarPeticion(leerJson());
+    $items = votosValidarPeticion(cuerpoJson());
     responder(201, votosVotar((int) $yo['id'], $items, datosCliente()));
 });
 
 // {"puntos":[1]} si aún le queda voto; {"puntos":[]} si ya ha votado, es el admin o no es la votación
 ruta('GET', '/api/votos/pendientes', function (): void {
-    require_once __DIR__ . '/../../src/votos/provisional.php';
     $yo = usuarioActual();
     responder(200, ['puntos' => votosPendientes((int) $yo['id'])]);
 });
 
 // Los votos que has dado tú, también los anulados (anulado = true: ya no cuenta)
 ruta('GET', '/api/votos/mios', function (): void {
-    require_once __DIR__ . '/../../src/votos/provisional.php';
     $yo = usuarioActual();
     responder(200, votosMisVotos((int) $yo['id']));
 });
 
 // Borrar la cuenta: {"password":"..."} → 200 {"mensaje": "..."}
 ruta('POST', '/api/cuenta/borrar', function (): void {
-    require_once __DIR__ . '/../../src/votos/provisional.php';
     $yo = usuarioActual();
-    $datos = leerJson();
+    $datos = cuerpoJson();
     $password = $datos['password'] ?? null;
     if (!is_string($password) && $password !== null && !is_scalar($password)) {
         error(400, 'JSON_INVALIDO', 'El cuerpo de la petición no es un JSON válido');

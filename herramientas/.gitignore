@@ -1,0 +1,4 @@
+# Ajustes reales de la comprobación del hosting (llevan la clave y la contraseña de la BD)
+comprobar-hosting.config.php
+# Lo que escribe la prueba del cron
+comprobar-hosting-cron.log

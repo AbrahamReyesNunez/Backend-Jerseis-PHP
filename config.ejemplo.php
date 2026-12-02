@@ -60,6 +60,15 @@ return [
         'remitente' => '',            // vacío = el usuario
         'nombre_remitente' => 'El hilo que nos une',
         'obligatorio' => false,
+        // Sin host (solo en tu ordenador): el archivo donde se escriben los correos, fuera de Git.
+        // Vacío = el log de PHP.
+        'archivo_local' => '',
+    ],
+
+    // Avisos a todos por correo (parte 13, cron/avisos.php cada minuto): correos por vuelta.
+    // 10 por minuto = 600 por hora, por debajo del límite del servidor de correo (720).
+    'avisos' => [
+        'por_vuelta' => 10,
     ],
 
     // Orígenes que pueden llamar a la API desde OTRO dominio o puerto (CORS).

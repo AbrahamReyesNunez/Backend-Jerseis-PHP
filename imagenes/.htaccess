@@ -1,18 +1,43 @@
-# Las fotos se pueden consultar, pero nunca ejecutar como código.
-Options -Indexes
+# Parte 8 · Las fotos se pueden consultar, pero nunca ejecutar como código.
+# Si alguien consiguiera dejar aquí un .php disfrazado, podría tomar el control del hosting.
+# (Con nginx este archivo no sirve: ver el bloque /imagenes/ de docs/nginx-ejemplo.conf.)
 
+Options -Indexes -ExecCGI
+
+# PHP apagado en esta carpeta (si PHP va como módulo de Apache)
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+
+# Ninguna extensión se trata como programa
+RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .pht .phar .phps .cgi .pl .py .sh .shtml
+RemoveType .php .phtml .php3 .php4 .php5 .php7 .php8 .pht .phar .phps
+
+# Solo se sirven las fotos que guarda el backend (nombre aleatorio + .jpg); todo lo demás, 403.
+# Los programas, además, con su regla propia (por si alguien quitara la de arriba).
 <IfModule mod_authz_core.c>
+    Require all denied
+    <FilesMatch "^[A-Za-z0-9][A-Za-z0-9_-]*\.jpg$">
+        Require all granted
+    </FilesMatch>
     <FilesMatch "(?i)\.(php[0-9]*|phtml|phar)$">
         Require all denied
     </FilesMatch>
 </IfModule>
-
 <IfModule !mod_authz_core.c>
-    <FilesMatch "(?i)\.(php[0-9]*|phtml|phar)$">
-        Order allow,deny
-        Deny from all
+    Order allow,deny
+    Deny from all
+    <FilesMatch "^[A-Za-z0-9][A-Za-z0-9_-]*\.jpg$">
+        Order deny,allow
+        Allow from all
     </FilesMatch>
 </IfModule>
+<FilesMatch "\.jpg$">
+    ForceType image/jpeg
+</FilesMatch>
 
 # Como en el Java: una foto retirada no debe permanecer mucho tiempo en caché.
 <IfModule mod_headers.c>

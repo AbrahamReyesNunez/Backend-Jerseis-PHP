@@ -54,6 +54,13 @@ if (trim($email) === '' || trim($password) === '') {
     fwrite(STDERR, "No hay ningún ADMIN y no se han definido admin.email / admin.password en config.php\n");
     exit(1);
 }
+// El repositorio es público: la contraseña de los datos de prueba (admin12345) la conoce cualquiera.
+// En una web con https (el hosting), el admin necesita una contraseña propia de 12 caracteres o más.
+if (str_starts_with((string) config('url_publica', ''), 'https://')
+    && ($password === 'admin12345' || mb_strlen($password) < 12)) {
+    fwrite(STDERR, "admin.password no vale para el hosting: pon una contraseña nueva de 12 caracteres o más\n");
+    exit(1);
+}
 if (trim($versionPrivacidad) === '') {
     fwrite(STDERR, "Falta privacidad.version_actual en config.php\n");
     exit(1);

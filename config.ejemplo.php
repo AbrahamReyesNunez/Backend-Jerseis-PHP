@@ -41,11 +41,13 @@ return [
         'version_actual' => '2026-12',
     ],
 
-    // Admin inicial (parte 2): solo se usa si todavía no existe ningún admin.
-    // Hosting: el email y la contraseña del admin real.
+    // Admin inicial (parte 2): solo se usa si todavía no existe ningún admin (sql/crear-admin.php).
+    // Vacío a propósito: este archivo es público. En tu ordenador no hace falta (sql/datos-prueba.sql
+    // ya trae admin@jerseys.local / admin12345). Hosting: el email y una contraseña larga y nueva
+    // (12 caracteres o más); crear-admin.php se niega a usar admin12345 o una más corta.
     'admin' => [
-        'email' => 'admin@jerseys.local',
-        'password' => 'admin12345',
+        'email' => '',
+        'password' => '',
         'nombre' => 'Administrador',
     ],
 

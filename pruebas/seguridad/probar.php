@@ -13,6 +13,12 @@
 
 declare(strict_types=1);
 
+// Solo para las pruebas: desde el navegador (si se subiera al hosting) no hace nada
+if (PHP_SAPI !== 'cli') {
+    http_response_code(404);
+    exit;
+}
+
 // ----- Núcleo falso para las pruebas: error() lanza una excepción en lugar de responder -----
 
 final class ErrorApi extends RuntimeException

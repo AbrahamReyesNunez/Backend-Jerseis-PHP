@@ -1,0 +1,3 @@
+# Con Apache: nada de src/ se puede abrir desde la web (por si se sube dentro de la carpeta pública).
+# Con nginx, lo mismo lo hace docs/nginx-ejemplo.conf (parte 5).
+Require all denied

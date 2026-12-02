@@ -1,0 +1,19 @@
+# Secretos y ajustes de cada ordenador o servidor: NUNCA a Git
+/config.php
+/api/ruta-del-backend.php
+
+# Librerías: se instalan con "composer install"
+/vendor/
+
+# Fotos de los concursantes (en el hosting no se tocan nunca)
+/imagenes/*
+!/imagenes/.htaccess
+
+# Logs
+*.log
+
+# Editores y sistema
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

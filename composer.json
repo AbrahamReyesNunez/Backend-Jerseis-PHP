@@ -1,0 +1,19 @@
+{
+    "name": "jerseys/backend-php",
+    "description": "Backend del concurso de jerseys navideños «El hilo que nos une», en PHP sin framework",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.2",
+        "firebase/php-jwt": "^7.2",
+        "phpmailer/phpmailer": "^7.3"
+    },
+    "config": {
+        "platform": {
+            "php": "8.4.28"
+        },
+        "platform-check": false,
+        "optimize-autoloader": true,
+        "sort-packages": true
+    }
+}

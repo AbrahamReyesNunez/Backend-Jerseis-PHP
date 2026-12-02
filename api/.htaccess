@@ -1,0 +1,12 @@
+# Con Apache: TODAS las peticiones de /api/ van a index.php (el router del núcleo).
+# Ningún otro archivo de api/ (por ejemplo, api/rutas/*.php) se abre ni se ejecuta directamente.
+# Con nginx este archivo no se lee: la regla equivalente está en docs/nginx-ejemplo.conf (parte 5).
+
+RewriteEngine On
+
+# Con PHP como CGI o FastCGI, PHP no recibe "Authorization: Bearer <token>" y todas las rutas
+# con sesión darían 401. Así le llega (el núcleo la busca en las dos variables).
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+RewriteRule ^index\.php$ - [L]
+RewriteRule ^ index.php [L]

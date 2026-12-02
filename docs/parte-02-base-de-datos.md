@@ -52,7 +52,7 @@ php pruebas/bd/casos.php
 - **Votos**: `jersey_valido` y `puntos_validos` los calcula MySQL. No los pongáis nunca en un `INSERT` ni en un `UPDATE` (da error).
 - **Doble clic al votar**: el índice único rechaza el segundo voto y el núcleo responde `409 CONFLICTO`, como el Java.
 - **Un voto anulado no impide votar otra vez al mismo jersey en la BD**: esa regla es de `VotoService` (parte 12).
-- **Máximo de 3 jerseys**: tampoco está en la BD. Lo comprueba la parte 7 con la fila del usuario bloqueada.
+- **Un jersey por persona** (`MAX_JERSEYS_POR_USUARIO` del Java): tampoco está en la BD. Lo comprueba la parte 7 con la fila del usuario bloqueada.
 - **Textos**: MySQL da error si un texto no cabe en su columna (no lo recorta). `user_agent` se recorta a 300 caracteres con `mb_substr`.
 
 ## `correos_pendientes` (parte 13)

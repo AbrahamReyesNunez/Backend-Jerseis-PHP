@@ -84,8 +84,9 @@ CREATE TABLE tokens_verificacion (
 
 -- ---------------------------------------------------------------------
 -- Jerseys
--- El máximo de 3 jerseys activos por usuario NO está aquí (una restricción no puede
--- contar filas): lo comprueba la parte 7 con la fila del usuario bloqueada (FOR UPDATE).
+-- El máximo de jerseys activos por usuario (uno, MAX_JERSEYS_POR_USUARIO del Java) NO está aquí
+-- (una restricción no puede contar filas): lo comprueba la parte 7 con la fila del usuario
+-- bloqueada (FOR UPDATE).
 -- ---------------------------------------------------------------------
 CREATE TABLE jerseys (
     id                     BIGINT       NOT NULL AUTO_INCREMENT,

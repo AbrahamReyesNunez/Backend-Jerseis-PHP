@@ -51,6 +51,7 @@ Cada función está explicada en su archivo de `src/nucleo/`.
 | Solo el admin | `exigirRol('ADMIN')` → el usuario, o 401 / 403 | `hasRole("ADMIN")` |
 | En una ruta pública | `usuarioActualOpcional()` → el usuario o `null` | |
 | Crear la sesión (login) | `crearToken($id, $versionSesion)`, `segundosDeValidezToken()` | `JwtService` |
+| Guardar una contraseña | `hashPassword($password)`: bcrypt con coste 10. Para comprobarla, `password_verify()` | `PasswordEncoder` |
 | La base de datos | `bd()` → `PDO`; `enTransaccion(function (PDO $bd) { ... })` | repositorios, `@Transactional` |
 | IP y navegador | `datosCliente()` → `['ip' => ..., 'userAgent' => ...]` | `DatosCliente` |
 | Guardar una IP o un token | `hashSeguro($valor)` | `HashSeguro` |
@@ -66,7 +67,8 @@ Cada función está explicada en su archivo de `src/nucleo/`.
   - Aunque una ruta se olvide de `usuarioActual()`, está protegida. Llamadlo igual cuando necesitéis el usuario.
 - **El JSON de los errores:**
   - Un error inesperado (o un aviso de PHP) es `500 ERROR_INTERNO`, sin detalles para el cliente; el detalle va al log del servidor.
-  - Si la BD rechaza algo por un `UNIQUE` o una clave ajena, es `409 CONFLICTO`.
+  - Si la BD rechaza algo por una restricción (`UNIQUE`, clave ajena, `NOT NULL` o `CHECK`), es `409 CONFLICTO`. Lo decide `esViolacionDeRestriccion($e)`, por si lo necesitáis a mano.
+  - Así se frenan los dobles clics, como en el Java: votar no bloquea filas; si llegan dos votos a la vez, el índice único rechaza el segundo y responde 409.
   - Una ruta que no existe es `404 NO_ENCONTRADO` (sin sesión, `401`, como el Java).
 - **Las subidas:** una foto de más de 10 MB, o una petición de más de 21 MB, da `413 ARCHIVO_DEMASIADO_GRANDE`.
 - **Las transacciones:** si salta un error con una abierta, se deshace. Si una ruta termina sin `commit()`, se deshace y da 500, para que el fallo salga en las pruebas y no en el concurso.

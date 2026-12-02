@@ -84,7 +84,7 @@ function respuestaDeError(Throwable $e, string $metodo, string $ruta): array
     if ($e instanceof ErrorApi) {
         return [$e->estado, ['codigo' => $e->codigo, 'mensaje' => $e->getMessage(), 'campos' => $e->campos]];
     }
-    if ($e instanceof PDOException && esRestriccionDeLaBd($e)) {
+    if (esViolacionDeRestriccion($e)) {
         error_log("[$metodo $ruta] Restricción de la BD violada: " . $e->getMessage());
         return [409, ['codigo' => 'CONFLICTO', 'mensaje' => 'La operación choca con datos existentes', 'campos' => null]];
     }
@@ -92,9 +92,19 @@ function respuestaDeError(Throwable $e, string $metodo, string $ruta): array
     return [500, ['codigo' => 'ERROR_INTERNO', 'mensaje' => 'Ha ocurrido un error inesperado', 'campos' => null]];
 }
 
-/** SQLSTATE 23000: UNIQUE o clave ajena. MySQL 3819: CHECK (MySQL le da otro SQLSTATE). */
-function esRestriccionDeLaBd(PDOException $e): bool
+/**
+ * ¿La BD ha rechazado la operación por una restricción? (la DataIntegrityViolationException del Java)
+ *  - SQLSTATE 23000: UNIQUE, clave ajena o NOT NULL.
+ *  - Error 3819 de MySQL: un CHECK incumplido. MySQL no le da el SQLSTATE 23000, sino HY000:
+ *    por eso no basta con mirar el SQLSTATE.
+ * Sirve para cualquier excepción (si no es de la BD, false). atenderPeticion() responde 409 CONFLICTO
+ * él solo: solo hace falta llamarla para tratar el caso a mano.
+ */
+function esViolacionDeRestriccion(Throwable $e): bool
 {
+    if (!$e instanceof PDOException) {
+        return false;
+    }
     $info = $e->errorInfo ?? [];
     return ($info[0] ?? (string) $e->getCode()) === '23000' || ($info[1] ?? null) === 3819;
 }

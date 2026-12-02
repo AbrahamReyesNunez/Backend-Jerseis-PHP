@@ -10,7 +10,8 @@
  *   router.php        ruta()
  *   respuestas.php    responder(), sinContenido(), redirigir()
  *   errores.php       error(), datosInvalidos(), jsonInvalido(), parametroInvalido(), faltaArchivo(),
- *                     archivoDemasiadoGrande()
+ *                     archivoDemasiadoGrande(), esViolacionDeRestriccion()
+ *   contrasenas.php   hashPassword()
  *   peticion.php      cuerpoJson(), parametro(), idDeLaUrl()
  *   sesion.php        usuarioActual(), usuarioActualOpcional(), exigirRol()
  *   jwt.php           crearToken(), segundosDeValidezToken()
@@ -69,6 +70,7 @@ require_once __DIR__ . '/fechas.php';
 require_once __DIR__ . '/bd.php';
 require_once __DIR__ . '/cliente.php';
 require_once __DIR__ . '/jwt.php';
+require_once __DIR__ . '/contrasenas.php';
 require_once __DIR__ . '/sesion.php';
 require_once __DIR__ . '/router.php';
 require_once __DIR__ . '/atender.php';

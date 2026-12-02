@@ -1,29 +1,21 @@
-# Parte 8 · En esta carpeta solo hay fotos de los concursantes: se ven, pero NADA se ejecuta.
-# Si alguien consiguiera dejar aquí un .php disfrazado, podría tomar el control del hosting.
-# (Con nginx este archivo no sirve: ver el bloque /imagenes/ de docs/nginx-ejemplo.conf.)
+# Las fotos se pueden consultar, pero nunca ejecutar como código.
+Options -Indexes
 
-# Sin listado de la carpeta y sin programas CGI
-Options -Indexes -ExecCGI
-
-# PHP apagado en esta carpeta (si PHP va como módulo de Apache)
-<IfModule mod_php.c>
-    php_flag engine off
-</IfModule>
-<IfModule mod_php7.c>
-    php_flag engine off
+<IfModule mod_authz_core.c>
+    <FilesMatch "(?i)\.(php[0-9]*|phtml|phar)$">
+        Require all denied
+    </FilesMatch>
 </IfModule>
 
-# Ninguna extensión se trata como programa
-RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .pht .phar .phps .cgi .pl .py .sh .shtml
-RemoveType .php .phtml .php3 .php4 .php5 .php7 .php8 .pht .phar .phps
+<IfModule !mod_authz_core.c>
+    <FilesMatch "(?i)\.(php[0-9]*|phtml|phar)$">
+        Order allow,deny
+        Deny from all
+    </FilesMatch>
+</IfModule>
 
-# Solo se sirven las fotos que guarda el backend (nombre aleatorio + .jpg); todo lo demás, 403
-Require all denied
-<FilesMatch "^[A-Za-z0-9][A-Za-z0-9_-]*\.jpg$">
-    Require all granted
-    ForceType image/jpeg
-</FilesMatch>
-
+# Como en el Java: una foto retirada no debe permanecer mucho tiempo en caché.
 <IfModule mod_headers.c>
+    Header set Cache-Control "public, max-age=300"
     Header set X-Content-Type-Options "nosniff"
 </IfModule>

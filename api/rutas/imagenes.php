@@ -2,12 +2,10 @@
 declare(strict_types=1);
 
 /*
- * Parte 8 · Fotos. No tiene rutas propias: este archivo solo carga procesarImagen(), guardarImagen(),
- * borrarImagen() y urlImagen() (src/imagenes/imagenes.php) para las partes que las usan
- * (7 subir jerseys, 9 galería, 10 retirar jerseys, 12 borrar cuenta, 14 ranking y 15 resultados).
+ * Parte 8 · Carga de las funciones compartidas de imágenes.
  *
- * Las fotos se sirven tal cual desde la carpeta imagenes/ (config 'imagenes.directorio'), que no
- * ejecuta nada: imagenes/.htaccess con Apache, o el bloque /imagenes/ de docs/nginx-ejemplo.conf.
+ * Esta parte no tiene rutas HTTP propias. El núcleo carga automáticamente todos los archivos
+ * api/rutas/*.php; aprovechamos este punto de carga para que las funciones de fotos estén
+ * disponibles cuando se ejecuten las rutas de las partes 7 y 10.
  */
-
 require_once __DIR__ . '/../../src/imagenes/imagenes.php';

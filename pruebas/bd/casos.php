@@ -251,7 +251,7 @@ try {
         esperaError(REPETIDO, fn () => nuevoJersey($bd, $u, ['imagen_trasera_nombre' => 'detras.jpg']));
     });
 
-    caso('La BD deja 4 jerseys del mismo usuario (el máximo de 3 lo pone la parte 7)', function (PDO $bd) {
+    caso('La BD deja varios jerseys del mismo usuario (el máximo, uno, lo pone la parte 7)', function (PDO $bd) {
         $u = nuevoUsuario($bd);
         for ($i = 0; $i < 4; $i++) {
             nuevoJersey($bd, $u);
@@ -471,9 +471,9 @@ try {
     bd()->exec('DELETE FROM usuarios');
     ejecutarArchivoSql(bd(), RAIZ . '/sql/datos-prueba.sql');
 
-    caso('Se carga: 16 usuarios, 8 jerseys y 12 votos', function (PDO $bd) {
+    caso('Se carga: 16 usuarios, 6 jerseys y 12 votos', function (PDO $bd) {
         comprobar((int) valor($bd, 'SELECT COUNT(*) FROM usuarios') === 16, 'usuarios');
-        comprobar((int) valor($bd, 'SELECT COUNT(*) FROM jerseys') === 8, 'jerseys');
+        comprobar((int) valor($bd, 'SELECT COUNT(*) FROM jerseys') === 6, 'jerseys');
         comprobar((int) valor($bd, 'SELECT COUNT(*) FROM votos') === 12, 'votos');
     });
 
@@ -498,11 +498,11 @@ try {
             json_encode($votos));
     });
 
-    caso('Nadie se vota a sí mismo; Bruno tiene 3 jerseys activos; Fede, un voto anulado y ninguno válido', function (PDO $bd) {
+    caso('Nadie se vota a sí mismo; nadie tiene dos jerseys activos; Fede, un voto anulado y ninguno válido', function (PDO $bd) {
         comprobar((int) valor($bd, 'SELECT COUNT(*) FROM votos v JOIN jerseys j ON j.id = v.jersey_id
                                     WHERE v.usuario_id = j.usuario_id') === 0, 'hay votos a jerseys propios');
-        comprobar((int) valor($bd, "SELECT COUNT(*) FROM jerseys WHERE usuario_id = 3 AND estado = 'APROBADO'") === 3,
-            'Bruno no tiene 3');
+        comprobar(valor($bd, "SELECT COUNT(*) FROM (SELECT usuario_id FROM jerseys WHERE estado = 'APROBADO'
+                                GROUP BY usuario_id HAVING COUNT(*) > 1) AS x") === 0, 'alguien tiene dos jerseys');
         comprobar(ejecutar($bd, 'SELECT anulado FROM votos WHERE usuario_id = 7')->fetchAll(PDO::FETCH_COLUMN) === [1],
             'los votos de Fede no son uno anulado');
     });

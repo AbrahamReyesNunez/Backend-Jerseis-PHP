@@ -14,7 +14,8 @@
 -- Qué hay para probar cada parte:
 --   3   Fede tiene un Gmail con puntos y +alias: registrarse con fedelopez@gmail.com da email repetido.
 --   4   Gema no ha verificado el email; Hugo está desactivado; la cuenta 10 está borrada.
---   7   Bruno ya tiene 3 jerseys: el cuarto da error. Ana tiene 2 (el 1 con foto trasera).
+--   7   Un jersey por persona: Ana, Bruno, Carla, Dani y Lola ya tienen el suyo (otro da
+--       LIMITE_DE_JERSEYS). A Elena se lo retiraron: puede subir otro. Fede, Iván y Nora no tienen.
 --   10  El jersey 6 (Elena) está retirado por el admin.
 --   12  A Fede le anularon el voto al jersey 5 y no ha vuelto a votar: al 5 no puede, a otro sí.
 --       Ana ya ha votado (YA_HAS_VOTADO). Gema, Hugo y la cuenta borrada no han votado.
@@ -108,14 +109,12 @@ INSERT INTO jerseys (id, usuario_id, imagen_nombre, imagen_trasera_nombre, estad
                      motivo_eliminacion, eliminado_por, fecha_subida, fecha_eliminacion)
 VALUES
     (1, 2, 'prueba-01-delante.jpg', 'prueba-01-detras.jpg', 'APROBADO', NULL, NULL, @ahora - INTERVAL 94 HOUR, NULL),
-    (2, 2, 'prueba-02-delante.jpg', NULL, 'APROBADO', NULL, NULL, @ahora - INTERVAL 93 HOUR, NULL),
+    (2, 12, 'prueba-02-delante.jpg', NULL, 'APROBADO', NULL, NULL, @ahora - INTERVAL 93 HOUR, NULL),
     (3, 3, 'prueba-03-delante.jpg', NULL, 'APROBADO', NULL, NULL, @ahora - INTERVAL 90 HOUR, NULL),
     (4, 4, 'prueba-04-delante.jpg', 'prueba-04-detras.jpg', 'APROBADO', NULL, NULL, @ahora - INTERVAL 80 HOUR, NULL),
     (5, 5, 'prueba-05-delante.jpg', NULL, 'APROBADO', NULL, NULL, @ahora - INTERVAL 70 HOUR, NULL),
     (6, 6, 'prueba-06-delante.jpg', NULL, 'ELIMINADO', 'La foto no muestra un jersey', 1,
-        @ahora - INTERVAL 60 HOUR, @ahora - INTERVAL 50 HOUR),
-    (7, 3, 'prueba-07-delante.jpg', NULL, 'APROBADO', NULL, NULL, @ahora - INTERVAL 40 HOUR, NULL),
-    (8, 3, 'prueba-08-delante.jpg', NULL, 'APROBADO', NULL, NULL, @ahora - INTERVAL 30 HOUR, NULL);
+        @ahora - INTERVAL 60 HOUR, @ahora - INTERVAL 50 HOUR);
 
 -- ---------------------------------------------------------------------
 -- Votos (la votación empezó hace 1 día). Nunca a un jersey propio.

@@ -67,6 +67,12 @@ $configSinAdmin = escribirConfig([
     'privacidad' => ['version_actual' => '2026-12'],
     'admin' => ['email' => '', 'password' => '', 'nombre' => 'Administrador'],
 ]);
+$configHostingConPrueba = escribirConfig([
+    'bd' => $datosBd,
+    'url_publica' => 'https://elhiloquenosune.es',
+    'privacidad' => ['version_actual' => '2026-12'],
+    'admin' => ['email' => 'admin@elhiloquenosune.es', 'password' => 'admin12345', 'nombre' => 'Administrador'],
+]);
 putenv('CONFIG_JERSEYS=' . $configConAdmin);
 
 require_once RAIZ . '/src/nucleo/arranque.php';
@@ -428,6 +434,14 @@ try {
         comprobar((int) valor($bd, "SELECT COUNT(*) FROM usuarios WHERE rol = 'ADMIN'") === 0, 'creó un admin');
     });
 
+    caso('En el hosting (https) no acepta admin12345: no crea nada y lo dice', function (PDO $bd) use ($configHostingConPrueba) {
+        [$codigo, , $errores] = ejecutarScript(['sql/crear-admin.php'], $configHostingConPrueba);
+        comprobar($codigo === 1 && str_contains($errores, '12 caracteres'), "salió con $codigo: $errores");
+        [$codigo, , $errores] = ejecutarScript(['sql/crear-admin.php', '--sql'], $configHostingConPrueba);
+        comprobar($codigo === 1, "--sql salió con $codigo: $errores");
+        comprobar((int) valor($bd, "SELECT COUNT(*) FROM usuarios WHERE rol = 'ADMIN'") === 0, 'creó un admin');
+    });
+
     caso('Crea el admin como AdminInicial.java', function (PDO $bd) use ($configConAdmin) {
         [$codigo, $salida, $errores] = ejecutarScript(['sql/crear-admin.php'], $configConAdmin);
         comprobar($codigo === 0, "salió con $codigo: $salida $errores");
@@ -521,6 +535,7 @@ try {
     $servidor->exec('DROP DATABASE IF EXISTS ' . BASE);
     @unlink($configConAdmin);
     @unlink($configSinAdmin);
+    @unlink($configHostingConPrueba);
 }
 
 echo "\n" . ($total - $fallos) . " de $total casos bien.\n";

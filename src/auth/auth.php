@@ -44,6 +44,8 @@ const VALIDEZ_TOKEN_PASSWORD = 3600;
 /** Largo del nombre al crear la cuenta con Google: las mismas reglas que el registro. */
 const MIN_NOMBRE = 2;
 const MAX_NOMBRE = 60;
+/** bcrypt (coste 10) de una contraseña al azar que no es de nadie: ver login(). */
+const HASH_PARA_IGUALAR_TIEMPO = '$2y$10$NQtC5gZWIiRUeKjF9.T.XOaF1E/a1tVszwV5RSeNQzuALlJORhkr2';
 
 // ===================== Lo que entra (las validaciones de los DTO) =====================
 
@@ -159,7 +161,10 @@ function login(PDO $bd, string $email, string $password): array
                               FROM usuarios WHERE email_normalizado = ?');
     $consulta->execute([normalizarEmail($email)]);
     $usuario = $consulta->fetch(PDO::FETCH_ASSOC);
-    if ($usuario === false || !password_verify($password, $usuario['password_hash'])) {
+    // Si el email no existe, se compara igual con un hash cualquiera: así tarda lo mismo y por el
+    // tiempo de respuesta no se puede saber qué emails están registrados.
+    $correcta = password_verify($password, $usuario === false ? HASH_PARA_IGUALAR_TIEMPO : $usuario['password_hash']);
+    if ($usuario === false || !$correcta) {
         \error(401, 'CREDENCIALES_INCORRECTAS', 'Email o contraseña incorrectos');
     }
     if (!(bool) $usuario['verificado']) {

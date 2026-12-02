@@ -6,6 +6,12 @@
 
 declare(strict_types=1);
 
+// Solo para las pruebas: desde el navegador (si se subiera al hosting) no hace nada
+if (PHP_SAPI !== 'cli' && PHP_SAPI !== 'cli-server') {
+    http_response_code(404);
+    exit;
+}
+
 // Pública: responde con el usuario si hay sesión (o null)
 ruta('GET', '/api/fase', function (): void {
     responder(200, ['fase' => 'PRUEBA', 'usuario' => usuarioActualOpcional()]);

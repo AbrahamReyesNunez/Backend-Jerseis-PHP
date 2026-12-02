@@ -1,5 +1,11 @@
 <?php
 declare(strict_types=1);
+
+// Solo para las pruebas: desde el navegador (si se subiera al hosting) no hace nada
+if (PHP_SAPI !== 'cli') {
+    http_response_code(404);
+    exit;
+}
 ob_start(); // que el echo de los resultados no envíe las cabeceras
 /*
  * SOLO PARA PRUEBAS. Prueba la parte 15 contra SQLite en memoria, con dobles del núcleo

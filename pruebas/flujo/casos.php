@@ -184,7 +184,10 @@ try {
         // Dos crons a la vez (y por_vuelta = 2: hacen falta las dos vueltas para los tres participantes)
         $a = lanzar(['cron/avisos.php'], $config);
         $b = lanzar(['cron/avisos.php'], $config);
-        comprobar(esperar($a) === 0 && esperar($b) === 0, 'un cron ha fallado');
+        $codigoA = esperar($a);
+        $codigoB = esperar($b);
+        comprobar($codigoA === 0 && $codigoB === 0, 'un cron ha fallado: ' . trim($GLOBALS['salidas'][(int) $a] . ' '
+            . $GLOBALS['salidas'][(int) $b]));
         ejecutar(['cron/avisos.php'], $config); // por si los dos cogieron la misma vuelta
         $nuevos = array_slice(correos(), $antes);
         $para = array_map(fn($c) => $c['para'], $nuevos);

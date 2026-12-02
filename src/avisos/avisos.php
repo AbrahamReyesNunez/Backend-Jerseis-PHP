@@ -80,7 +80,7 @@ function ejecutar(PDO $bd, ?DateTimeImmutable $ahora = null, ?callable $enviar =
  */
 function prepararAvisos(PDO $bd, DateTimeImmutable $ahora): array
 {
-    return \enTransaccion(function (PDO $bd) use ($ahora): array {
+    return conReintentos(fn() => \enTransaccion(function (PDO $bd) use ($ahora): array {
         // Bloqueamos la fila: si hubiera dos crons a la vez, el segundo espera y ya ve el aviso marcado
         $c = $bd->query('SELECT * FROM configuracion WHERE id = 1 FOR UPDATE')->fetch(PDO::FETCH_ASSOC);
         if ($c === false) {
@@ -114,7 +114,7 @@ function prepararAvisos(PDO $bd, DateTimeImmutable $ahora): array
             error_log("Avisos: $preparados correos preparados (fase $fase)");
         }
         return [$fase, $preparados, descartarFueraDeFase($bd, $fase)];
-    });
+    }));
 }
 
 /**
@@ -124,7 +124,7 @@ function prepararAvisos(PDO $bd, DateTimeImmutable $ahora): array
 function mandarPendientes(PDO $bd, DateTimeImmutable $ahora, callable $enviar): array
 {
     $momento = $ahora->format('Y-m-d H:i:s');
-    $ids = \enTransaccion(function (PDO $bd) use ($ahora, $momento): array {
+    $ids = conReintentos(fn() => \enTransaccion(function (PDO $bd) use ($ahora, $momento): array {
         $consulta = $bd->prepare('SELECT id FROM correos_pendientes
                                   WHERE enviado_en IS NULL AND intentos < ' . MAX_INTENTOS . '
                                     AND (reservado_hasta IS NULL OR reservado_hasta <= ?)
@@ -137,7 +137,7 @@ function mandarPendientes(PDO $bd, DateTimeImmutable $ahora, callable $enviar): 
                 ->execute([$ahora->modify('+' . RESERVA_SEGUNDOS . ' seconds')->format('Y-m-d H:i:s'), ...$ids]);
         }
         return $ids;
-    });
+    }));
 
     $enviados = 0;
     $fallidos = 0;
@@ -244,6 +244,24 @@ function premios(PDO $bd): array
         }
     }
     return [$lista, $premioPorEmail];
+}
+
+/**
+ * Si dos crons a la vez chocan en la BD (interbloqueo, SQLSTATE 40001), MySQL deshace la transacción de
+ * uno de los dos: se repite (hasta 3 veces), como hace la parte 11 con el límite de peticiones.
+ */
+function conReintentos(callable $trabajo): mixed
+{
+    for ($intento = 1; ; $intento++) {
+        try {
+            return $trabajo();
+        } catch (\PDOException $e) {
+            if ($intento >= 3 || $e->getCode() !== '40001') {
+                throw $e;
+            }
+            usleep(random_int(50_000, 250_000));
+        }
+    }
 }
 
 function porVuelta(): int

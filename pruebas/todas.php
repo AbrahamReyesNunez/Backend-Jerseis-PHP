@@ -49,6 +49,7 @@ $pruebas = [
     'Parte 14 · ranking' => 'pruebas/ranking/probar.php',
     'Parte 15 · jurado' => 'pruebas/jurado/prueba_jurado.php',
     'Todo junto (de la subida a los resultados)' => 'pruebas/flujo/casos.php',
+    'Contrato con el front (main.js)' => 'pruebas/front/casos.php',
 ];
 
 $raiz = dirname(__DIR__);

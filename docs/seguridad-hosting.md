@@ -35,6 +35,8 @@ Con Cloudflare delante no hay problema: `CF-Connecting-IP` ya se usa, y solo si 
 ## 4. Antes de abrir
 
 - `config.php` del hosting: `admin.password` nueva, de 12 caracteres o más. `sql/crear-admin.php` se niega a crear el admin con `admin12345` o con una más corta.
+- `captcha.activado => true` y `captcha.secreto` con la clave secreta de Turnstile. Si se queda en `false` (lo que trae el ejemplo), el CAPTCHA se ve en la web pero **no se comprueba**.
+- `correo.host` puesto: con `url_publica` en `https`, sin servidor de correo toda la API responde 500 (en el log: «Falta correo.host…»), igual que el Java no arrancaba. Después, mandad el correo de prueba desde el panel de admin.
 - `display_errors = Off` (lo comprueba `comprobar-hosting.php`).
 - Borrar del hosting `comprobar-hosting.php`, su `config` y su log en cuanto se haya usado.
 - Los logs de PHP llevan emails (fallos de correo): no pueden estar en la carpeta pública.

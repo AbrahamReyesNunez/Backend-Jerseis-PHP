@@ -11,6 +11,10 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../src/correo/correo.php';
 
+// Como el Java con app.correo.obligatorio: en el hosting, sin servidor de correo la API no funciona
+// (500, y el motivo en el log) en vez de abrir la web sin que llegue ningún correo.
+exigirCorreoSiEsObligatorio();
+
 // Comprueba que el servidor de correo está bien configurado. Va al email del admin, o a ?para=otro@email.com.
 // Si falla, responde 503 con el error del servidor de correo.
 ruta('POST', '/api/admin/correo/prueba', function (): void {

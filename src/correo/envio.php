@@ -35,13 +35,39 @@ function correoConfigurado(): bool
 }
 
 /**
+ * ¿Es obligatorio tener servidor de correo? Como app.correo.obligatorio del Java: en el hosting sí, porque
+ * sin correo nadie podría activar su cuenta. Lo es con correo.obligatorio = true y, además, siempre que la
+ * web vaya por https (el hosting), aunque alguien haya dejado el false del config.ejemplo.php.
+ */
+function correoObligatorio(): bool
+{
+    return (bool) config('correo.obligatorio', false)
+        || str_starts_with((string) config('url_publica', ''), 'https://');
+}
+
+/**
+ * Si el correo es obligatorio y falta el servidor, error. El Java no arrancaba; aquí lo llama
+ * api/rutas/correo.php al cargar, así que toda la API responde 500 (con el motivo en el log) hasta que se
+ * ponga correo.host en config.php. Así nadie abre la web sin correo sin darse cuenta.
+ */
+function exigirCorreoSiEsObligatorio(): void
+{
+    if (correoObligatorio() && !correoConfigurado()) {
+        throw new RuntimeException('Falta correo.host en config.php: sin servidor de correo nadie puede activar '
+            . 'su cuenta (correo.obligatorio, o la web va por https)');
+    }
+}
+
+/**
  * Envía el mensaje ahora. Si el servidor de correo falla, LANZA la excepción: quien llama decide
  * (la parte 13 lo deja pendiente y lo reintenta en la siguiente vuelta del cron).
- * Sin servidor SMTP, lo escribe en el archivo de correos y no falla.
+ * Sin servidor SMTP (solo en desarrollo), lo escribe en el archivo de correos y no falla. Si el correo es
+ * obligatorio, lanza: el cron no da por enviado un aviso que solo se ha escrito en el log.
  */
 function enviarMensaje(array $mensaje): void
 {
     if (!correoConfigurado()) {
+        exigirCorreoSiEsObligatorio();
         escribirCorreoLocal($mensaje);
         return;
     }

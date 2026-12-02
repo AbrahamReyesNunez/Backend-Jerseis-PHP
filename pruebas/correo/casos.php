@@ -476,7 +476,19 @@ caso('22', 'Servidor caído: un correo normal no rompe la operación, solo se ap
 caso('22', 'Servidor caído: enviarMensaje() lanza el error (la parte 13 reintenta)', 'lanza',
     $lanza(fn() => enviarMensaje(mensajePrueba('ana@test.com'))));
 
-echo "  ---    23  En producción sin SMTP el Java no arranca: no aplica en PHP (lo mira la parte 5)\n";
+vaciarBuzon();
+configurar(['correo.host' => '', 'correo.obligatorio' => true]);
+$antesLocal = leerArchivo('correos-local.log');
+caso('23', 'Sin SMTP y correo.obligatorio (como el Java, que no arrancaba): exigirCorreoSiEsObligatorio() y enviarMensaje() fallan, y no se escribe nada',
+    ['lanza', 'lanza', 'no lanza', true],
+    [$lanza(fn() => exigirCorreoSiEsObligatorio()),
+        $lanza(fn() => enviarMensaje(mensajeVerificacion('ana@test.com', 'Ana', 'http://x/verificar?token=t0'))),
+        $lanza(fn() => enviarVerificacion('ana@test.com', 'Ana', 'http://x/verificar?token=t0')),
+        leerArchivo('correos-local.log') === $antesLocal]);
+
+configurar(['correo.host' => '', 'url_publica' => 'https://elhiloquenosune.es']);
+caso('23', 'Sin SMTP en una web con https (el hosting): obligatorio aunque falte correo.obligatorio',
+    ['lanza'], [$lanza(fn() => exigirCorreoSiEsObligatorio())]);
 
 vaciarBuzon();
 configurar(['correo.host' => '']);

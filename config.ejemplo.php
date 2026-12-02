@@ -61,6 +61,8 @@ return [
         'password' => '',
         'remitente' => '',            // vacío = el usuario
         'nombre_remitente' => 'El hilo que nos une',
+        // true = sin host, la API no funciona (como el Java, que no arrancaba): así nadie abre la web sin
+        // correo. Con url_publica en https (el hosting) ya es obligatorio aunque aquí ponga false.
         'obligatorio' => false,
         // Sin host (solo en tu ordenador): el archivo donde se escriben los correos, fuera de Git.
         // Vacío = el log de PHP.
@@ -96,7 +98,10 @@ return [
     ],
 
     // CAPTCHA del registro (parte 11): la clave SECRETA de Cloudflare Turnstile.
-    // En tu ordenador, apagado. Hosting: 'activado' => true y la clave secreta del widget.
+    // En tu ordenador, apagado.
+    // ¡¡OJO, HOSTING!! 'activado' => true y la clave secreta del widget (Cloudflare → Turnstile). Si se
+    // deja en false, el front enseña el CAPTCHA pero el backend NO lo comprueba: cualquier script podría
+    // crear cuentas sin parar.
     'captcha' => [
         'activado' => false,
         'secreto' => '',
